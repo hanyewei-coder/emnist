@@ -1,5 +1,4 @@
 import argparse
-import argparse
 import os
 import time
 import random
@@ -124,6 +123,7 @@ def train(args):
     best_acc = 0.0
     acc_history = []
     train_acc_history = []
+    epochs_list = []
     start_time = time.time()
 
     for epoch in range(1, args.epochs + 1):
@@ -150,6 +150,7 @@ def train(args):
         test_acc, test_loss = evaluate(model, device, test_loader)
         acc_history.append(test_acc)
         train_acc_history.append(train_acc)
+        epochs_list.append(epoch)
         elapsed = time.time() - start_time
         print(f'Epoch {epoch}/{args.epochs} | Train Loss: {avg_train_loss:.4f} | Train Acc: {train_acc:.2f}% | Test Loss: {test_loss:.4f} | Test Acc: {test_acc:.2f}% | Time: {elapsed:.1f}s')
 
@@ -171,8 +172,12 @@ def train(args):
 
     # plot accuracy curve
     plt.figure(figsize=(7, 4))
-    plt.plot(range(1, len(acc_history) + 1), acc_history, marker='o', label='Test Acc')
-    plt.plot(range(1, len(train_acc_history) + 1), train_acc_history, marker='x', label='Train Acc')
+    # Plot against explicit epoch numbers so the curve shows all recorded epochs
+    if len(epochs_list) == 0:
+        # nothing recorded, fall back to simple range
+        epochs_list = list(range(1, len(acc_history) + 1))
+    plt.plot(epochs_list, acc_history, marker='o', label='Test Acc')
+    plt.plot(epochs_list, train_acc_history, marker='x', label='Train Acc')
     plt.xlabel('Epoch')
     plt.ylabel('Accuracy (%)')
     plt.title('EMNIST Accuracy per Epoch')
